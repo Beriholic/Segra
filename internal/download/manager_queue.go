@@ -189,7 +189,9 @@ func (m *Manager) Remove(id string, deleteFiles bool) {
 	}
 	snapshot := *t
 	m.mu.Unlock()
-	if deleteFiles {
+	// A task that never started has no file name, and its path is then the
+	// download folder itself: deleting "its file" would mean deleting that.
+	if deleteFiles && snapshot.FileName != "" {
 		_ = os.Remove(snapshot.Path())
 		_ = os.Remove(snapshot.PartPath())
 		removeMeta(MetadataPath(snapshot.PartPath()))

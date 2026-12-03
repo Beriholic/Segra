@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Status is the lifecycle state of a task.
@@ -71,6 +72,83 @@ type SegmentProgress struct {
 
 // Path is the final path of the task's file.
 func (t Task) Path() string { return filepath.Join(t.Dir, t.FileName) }
+
+// DisplayName is what the list calls the task: the name its file lands under,
+// or, until a server has said it, the most the URL can tell. A queued task
+// that has never been probed has no file name yet, and a row with no name on
+// it tells the user nothing; the link's own file, or the site it points at,
+// does.
+func (t Task) DisplayName() string {
+	if name := strings.TrimSpace(t.FileName); name != "" {
+		return name
+	}
+	u, err := url.Parse(t.URL)
+	if err != nil {
+		return "download"
+	}
+	host := strings.TrimPrefix(u.Host, "www.")
+	tail := strings.TrimSpace(filepath.Base(u.Path))
+	if unescaped, err := url.PathUnescape(tail); err == nil {
+		tail = unescaped
+	}
+	switch {
+	case namesFile(tail):
+		return Sanitize(tail)
+	case tail != "" && tail != "/" && tail != "." && host != "":
+		// Not a file name, so not sanitized as one: a page's address keeps
+		// its slash, and a long one is cut for the row rather than mangled.
+		// Its escapes are decoded by now, though, so a %0A would break the
+		// row (and the tray's one-per-line tip) in two.
+		return clip(cleanDisplay(host+"/"+tail), 120)
+	case host != "":
+		return clip(cleanDisplay(host), 120)
+	default:
+		return "download"
+	}
+}
+
+// cleanDisplay drops the control characters a row cannot show: a name they
+// reach is painted on one line, and the tray tip is one line per task.
+func cleanDisplay(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, s)
+}
+
+// clip cuts s to at most n bytes, at a rune boundary, and marks the cut.
+func clip(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	keep := n
+	for keep > 0 && !utf8Start(s[keep]) {
+		keep--
+	}
+	return s[:keep] + "…"
+}
+
+// namesFile says whether a URL's last segment is a file's name rather than a
+// page's: its extension is letters, or letters and digits ("mp4", "7z"), and
+// not the digits a version ends on ("v1.6.0" ends in ".0", a page).
+func namesFile(tail string) bool {
+	ext := filepath.Ext(tail)
+	if len(ext) < 2 {
+		return false
+	}
+	letter := false
+	for _, r := range ext[1:] {
+		switch {
+		case unicode.IsLetter(r):
+			letter = true
+		case !unicode.IsDigit(r):
+			return false
+		}
+	}
+	return letter
+}
 
 // FinishedAt is when the download ended, which is what the history ages a
 // finished record by: the moment it landed, or, for a task that failed, when

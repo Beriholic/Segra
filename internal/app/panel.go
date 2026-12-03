@@ -239,7 +239,7 @@ func (a *App) panelRow(c *ui.Context, t download.Task) {
 	paused := t.Status == download.StatusPaused
 	ui.Column(c).Gap(6).OnClick(func() { a.focusTask(t.ID) }).Children(func() {
 		ui.Row(c).Height(16).AlignItems(ui.Center).Gap(8).Children(func() {
-			ui.Text(c, t.FileName).FontSize(12.5).TextColor(a.pal.text).SingleLine().Ellipsis("…").Grow(1)
+			ui.Text(c, t.DisplayName()).FontSize(12.5).TextColor(a.pal.text).SingleLine().Ellipsis("…").Grow(1)
 			ui.Text(c, percentLabel(t)).FontSize(11.5).FontFeatures("tnum").TextColor(progressColor(a.pal, t)).SingleLine()
 		})
 		a.panelHeat(c, t, paused)
@@ -365,7 +365,7 @@ func trayTip(tasks []download.Task) string {
 		return tip
 	}
 	for _, t := range rows {
-		tip += "\n" + t.FileName + " " + percentLabel(t)
+		tip += "\n" + t.DisplayName() + " " + percentLabel(t)
 	}
 	return tip
 }

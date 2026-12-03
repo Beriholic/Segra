@@ -70,7 +70,13 @@ func rowMeta(t download.Task) string {
 		if t.Size > 0 {
 			return fmt.Sprintf("· %s / %s · %d %s", formatBytes(t.Downloaded), formatBytes(t.Size), t.Connections, locales.ConnectionCount())
 		}
-		return fmt.Sprintf("· %s", formatBytes(t.Downloaded))
+		// A task that never got as far as a response has no size, and a
+		// "0 B" next to it claims it moved nothing when it never moved at
+		// all: say nothing rather than something untrue.
+		if t.Downloaded > 0 {
+			return fmt.Sprintf("· %s", formatBytes(t.Downloaded))
+		}
+		return ""
 	}
 }
 

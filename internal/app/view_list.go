@@ -59,9 +59,9 @@ func (a *App) row(c *ui.Context, i int) {
 				Background(a.pal.green).
 				AnimatePose(ui.Pose{Fade: 1 - mark}, fadeCurve)
 			ui.Row(c).FillHeight().Padding(9, 12, 9, 13).Gap(12).AlignItems(ui.Center).Children(func() {
-				a.fileTile(c, t.FileName, 34)
+				a.fileTile(c, t.DisplayName(), 34)
 				ui.Column(c).Gap(3).Grow(1).Children(func() {
-					ui.Text(c, t.FileName).FontSize(14).Bold().SingleLine().Ellipsis("…").TextColor(a.pal.text)
+					ui.Text(c, t.DisplayName()).FontSize(14).Bold().SingleLine().Ellipsis("…").TextColor(a.pal.text)
 					ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 						ui.Box(c).Size(5, 5).Radius(3).Background(statusColor(a.pal, t)).
 							Transition(ui.ElementTransition{Colors: true, Duration: motionBase})

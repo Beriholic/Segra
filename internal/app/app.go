@@ -228,7 +228,7 @@ func (a *App) start() {
 		},
 		Label: func(i int) string {
 			if i >= 0 && i < len(a.rows) {
-				return a.rows[i].FileName
+				return a.rows[i].DisplayName()
 			}
 			return ""
 		},
@@ -359,7 +359,7 @@ func (a *App) refresh() {
 		if !a.matchesView(t) {
 			continue
 		}
-		if query != "" && !strings.Contains(strings.ToLower(t.FileName+" "+t.URL), query) {
+		if query != "" && !strings.Contains(strings.ToLower(t.DisplayName()+" "+t.URL), query) {
 			continue
 		}
 		a.rows = append(a.rows, t)
@@ -558,9 +558,9 @@ func (a *App) onDownloadEvent(e download.Event) {
 	switch e.Kind {
 	case download.EventCompleted:
 		a.markFinished(e.Task.ID)
-		a.notify(locales.NotifCompleted(), e.Task.FileName, e.Task.ID)
+		a.notify(locales.NotifCompleted(), e.Task.DisplayName(), e.Task.ID)
 	case download.EventFailed:
-		a.notify(locales.NotifFailed(), e.Task.FileName, e.Task.ID)
+		a.notify(locales.NotifFailed(), e.Task.DisplayName(), e.Task.ID)
 	default:
 		return
 	}

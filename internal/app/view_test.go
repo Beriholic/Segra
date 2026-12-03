@@ -48,7 +48,7 @@ func newTestApp(t *testing.T) *App {
 		},
 		Label: func(i int) string {
 			if i >= 0 && i < len(a.rows) {
-				return a.rows[i].FileName
+				return a.rows[i].DisplayName()
 			}
 			return ""
 		},

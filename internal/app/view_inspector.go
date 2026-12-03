@@ -93,9 +93,9 @@ func (a *App) setDetailsCollapsed(collapsed bool) {
 
 func (a *App) inspectorFile(c *ui.Context, t download.Task) {
 	ui.Row(c).Gap(14).AlignItems(ui.Start).Children(func() {
-		a.fileTile(c, t.FileName, 52)
+		a.fileTile(c, t.DisplayName(), 52)
 		ui.Column(c).Gap(6).Grow(1).Children(func() {
-			ui.Text(c, t.FileName).FontSize(15).Bold().MaxLines(2).TextColor(a.pal.text)
+			ui.Text(c, t.DisplayName()).FontSize(15).Bold().MaxLines(2).TextColor(a.pal.text)
 			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 				a.chip(c, typeLabel(t.FileName))
 				if t.Connections > 0 {
